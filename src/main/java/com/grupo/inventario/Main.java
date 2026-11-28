@@ -1,14 +1,201 @@
 package com.grupo.inventario;
+
 import java.util.*;
+
 public class Main {
- private static final Scanner sc=new Scanner(System.in); private static final List<Producto> productos=new ArrayList<>(); private static final List<Venta> ventas=new ArrayList<>(); private static int id=1;
- public static void main(String[] args){boolean seguir=true;System.out.println("=== SISTEMA DE INVENTARIO Y VENTAS ===");while(seguir){System.out.println("\n1. Registrar producto\n2. Consultar productos\n3. Actualizar producto\n4. Registrar venta\n5. Consultar ventas\n0. Salir");int op=entero("Seleccione: ");switch(op){case 1->registrar();case 2->listar();case 3->actualizar();case 4->vender();case 5->verVentas();case 0->seguir=false;default->System.out.println("Opción no válida.");}}System.out.println("Hasta pronto.");}
- private static int entero(String m){while(true){System.out.print(m);try{return Integer.parseInt(sc.nextLine().trim());}catch(Exception e){System.out.println("Ingrese un entero válido.");}}}
- private static double decimal(String m){while(true){System.out.print(m);try{return Double.parseDouble(sc.nextLine().trim().replace(",","."));}catch(Exception e){System.out.println("Ingrese un número válido.");}}}
- private static Producto buscar(int n){return productos.stream().filter(p->p.getId()==n).findFirst().orElse(null);}
- private static void registrar(){System.out.print("Nombre: ");String n=sc.nextLine().trim();double p=decimal("Precio: ");int c=entero("Cantidad: ");if(n.isEmpty()||p<=0||c<0){System.out.println("Datos no válidos.");return;}productos.add(new Producto(id++,n,p,c));System.out.println("Producto registrado.");}
- private static void listar(){if(productos.isEmpty()){System.out.println("No hay productos.");return;}productos.forEach(System.out::println);}
- private static void actualizar(){listar();if(productos.isEmpty())return;Producto p=buscar(entero("ID a actualizar: "));if(p==null){System.out.println("Producto no encontrado.");return;}System.out.print("Nuevo nombre: ");String n=sc.nextLine().trim();double precio=decimal("Nuevo precio: ");int cantidad=entero("Nueva cantidad: ");if(n.isEmpty()||precio<=0||cantidad<0){System.out.println("Datos no válidos.");return;}p.actualizar(n,precio,cantidad);System.out.println("Producto actualizado.");}
- private static void vender(){listar();if(productos.isEmpty())return;Producto p=buscar(entero("ID del producto: "));if(p==null){System.out.println("Producto no encontrado.");return;}int u=entero("Unidades a vender: ");if(!p.descontar(u)){System.out.println("Existencias insuficientes o cantidad inválida.");return;}double total=p.getPrecio()*u;ventas.add(new Venta(p.getNombre(),u,total));System.out.printf("Venta registrada. Total: $%.2f%n",total);}
- private static void verVentas(){if(ventas.isEmpty()){System.out.println("No hay ventas.");return;}ventas.forEach(System.out::println);}
+
+ private static final Scanner sc = new Scanner(System.in);
+ private static final List<Producto> productos = new ArrayList<>();
+ private static final List<Venta> ventas = new ArrayList<>();
+ private static int id = 1;
+
+ public static void main(String[] args) {
+
+  boolean seguir = true;
+
+  System.out.println("=== SISTEMA DE INVENTARIO Y VENTAS ===");
+
+  while (seguir) {
+
+   System.out.println("\n1. Registrar producto");
+   System.out.println("2. Consultar productos");
+   System.out.println("3. Actualizar producto");
+   System.out.println("4. Registrar venta");
+   System.out.println("5. Consultar ventas");
+   System.out.println("0. Salir");
+
+   int op = entero("Seleccione: ");
+
+   switch (op) {
+    case 1 -> registrar();
+    case 2 -> listar();
+    case 3 -> actualizar();
+    case 4 -> vender();
+    case 5 -> verVentas();
+    case 0 -> seguir = false;
+    default -> System.out.println("Opción no válida.");
+   }
+  }
+
+  System.out.println("Hasta pronto.");
+ }
+
+ private static int entero(String m) {
+
+  while (true) {
+   System.out.print(m);
+
+   try {
+    return Integer.parseInt(sc.nextLine().trim());
+   } catch (Exception e) {
+    System.out.println("Ingrese un entero válido.");
+   }
+  }
+ }
+
+ private static double decimal(String m) {
+
+  while (true) {
+   System.out.print(m);
+
+   try {
+    return Double.parseDouble(
+            sc.nextLine().trim().replace(",", ".")
+    );
+   } catch (Exception e) {
+    System.out.println("Ingrese un número válido.");
+   }
+  }
+ }
+
+ private static Producto buscar(int n) {
+
+  return productos.stream()
+          .filter(p -> p.getId() == n)
+          .findFirst()
+          .orElse(null);
+ }
+
+ // HISTORIA 1: REGISTRAR PRODUCTOS
+ private static void registrar() {
+
+  System.out.print("Nombre: ");
+  String n = sc.nextLine().trim();
+
+  double p = decimal("Precio: ");
+  int c = entero("Cantidad: ");
+
+  if (n.isEmpty() || p <= 0 || c < 0) {
+   System.out.println("Datos no válidos.");
+   return;
+  }
+
+  productos.add(new Producto(id++, n, p, c));
+
+  System.out.println("Producto registrado.");
+ }
+
+ // HISTORIA 2: CONSULTAR PRODUCTOS
+
+ private static void listar() {
+
+  System.out.println("\n========== LISTA DE PRODUCTOS ==========");
+
+  if (productos.isEmpty()) {
+   System.out.println("No hay productos registrados.");
+   return;
+  }
+
+  System.out.printf("%-8s %-20s %-15s %-12s%n",
+          "ID", "NOMBRE", "PRECIO", "EXISTENCIAS");
+
+  System.out.println("-------------------------------------------------------");
+
+  for (Producto p : productos) {
+   System.out.printf("%-8d %-20s $%-14.2f %-12d%n",
+           p.getId(),
+           p.getNombre(),
+           p.getPrecio(),
+           p.getCantidad());
+  }
+
+  System.out.println("-------------------------------------------------------");
+  System.out.println("Total de productos registrados: " + productos.size());
+ }
+
+
+ // HISTORIA 3: ACTUALIZAR PRODUCTOS
+ private static void actualizar() {
+
+  listar();
+
+  if (productos.isEmpty()) {
+   return;
+  }
+
+  Producto p = buscar(entero("ID a actualizar: "));
+
+  if (p == null) {
+   System.out.println("Producto no encontrado.");
+   return;
+  }
+
+  System.out.print("Nuevo nombre: ");
+  String n = sc.nextLine().trim();
+
+  double precio = decimal("Nuevo precio: ");
+  int cantidad = entero("Nueva cantidad: ");
+
+  if (n.isEmpty() || precio <= 0 || cantidad < 0) {
+   System.out.println("Datos no válidos.");
+   return;
+  }
+
+  p.actualizar(n, precio, cantidad);
+
+  System.out.println("Producto actualizado.");
+ }
+
+ // HISTORIA 4: REGISTRAR VENTAS
+ private static void vender() {
+
+  listar();
+
+  if (productos.isEmpty()) {
+   return;
+  }
+
+  Producto p = buscar(entero("ID del producto: "));
+
+  if (p == null) {
+   System.out.println("Producto no encontrado.");
+   return;
+  }
+
+  int u = entero("Unidades a vender: ");
+
+  if (!p.descontar(u)) {
+   System.out.println("Existencias insuficientes o cantidad inválida.");
+   return;
+  }
+
+  double total = p.getPrecio() * u;
+
+  ventas.add(new Venta(p.getNombre(), u, total));
+
+  System.out.printf("Venta registrada. Total: $%.2f%n", total);
+ }
+
+ // HISTORIA 5: CONSULTAR HISTORIAL DE VENTAS
+ private static void verVentas() {
+
+  if (ventas.isEmpty()) {
+   System.out.println("No hay ventas.");
+   return;
+  }
+
+  System.out.println("\n=== HISTORIAL DE VENTAS ===");
+
+  ventas.forEach(System.out::println);
+ }
 }
