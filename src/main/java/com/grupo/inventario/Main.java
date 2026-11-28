@@ -124,36 +124,45 @@ public class Main {
  }
 
 
+
  // HISTORIA 3: ACTUALIZAR PRODUCTOS
  private static void actualizar() {
 
-  listar();
+  System.out.println("\n========== ACTUALIZAR PRODUCTO ==========");
 
   if (productos.isEmpty()) {
+   System.out.println("No hay productos registrados.");
    return;
   }
 
-  Producto p = buscar(entero("ID a actualizar: "));
+  listar();
+
+  int idProducto = entero("ID del producto que desea actualizar: ");
+  Producto p = buscar(idProducto);
 
   if (p == null) {
    System.out.println("Producto no encontrado.");
    return;
   }
 
+  System.out.println("\nProducto seleccionado: " + p);
+
   System.out.print("Nuevo nombre: ");
-  String n = sc.nextLine().trim();
+  String nombre = sc.nextLine().trim();
 
   double precio = decimal("Nuevo precio: ");
   int cantidad = entero("Nueva cantidad: ");
 
-  if (n.isEmpty() || precio <= 0 || cantidad < 0) {
-   System.out.println("Datos no válidos.");
+  if (nombre.isEmpty() || precio <= 0 || !Double.isFinite(precio)
+          || cantidad < 0) {
+   System.out.println("Datos no válidos. No se realizaron cambios.");
    return;
   }
 
-  p.actualizar(n, precio, cantidad);
+  p.actualizar(nombre, precio, cantidad);
 
-  System.out.println("Producto actualizado.");
+  System.out.println("Producto actualizado correctamente.");
+  System.out.println("Datos actualizados: " + p);
  }
 
  // HISTORIA 4: REGISTRAR VENTAS
