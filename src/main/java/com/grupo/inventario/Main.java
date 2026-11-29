@@ -165,35 +165,69 @@ public class Main {
   System.out.println("Datos actualizados: " + p);
  }
 
- // HISTORIA 4: REGISTRAR VENTAS
- private static void vender() {
+// HISTORIA 4: REGISTRAR VENTAS
+private static void vender() {
 
-  listar();
+    System.out.println("\n========== REGISTRAR VENTA ==========");
 
-  if (productos.isEmpty()) {
-   return;
-  }
+    if (productos.isEmpty()) {
+        System.out.println("No hay productos registrados.");
+        return;
+    }
 
-  Producto p = buscar(entero("ID del producto: "));
+    listar();
 
-  if (p == null) {
-   System.out.println("Producto no encontrado.");
-   return;
-  }
+    Producto p = buscar(entero("ID del producto: "));
 
-  int u = entero("Unidades a vender: ");
+    if (p == null) {
+        System.out.println("Producto no encontrado.");
+        return;
+    }
 
-  if (!p.descontar(u)) {
-   System.out.println("Existencias insuficientes o cantidad inválida.");
-   return;
-  }
+    int unidades = entero("Unidades a vender: ");
 
-  double total = p.getPrecio() * u;
+    if (unidades <= 0) {
+        System.out.println("La cantidad debe ser mayor a cero.");
+        return;
+    }
 
-  ventas.add(new Venta(p.getNombre(), u, total));
+    if (unidades > p.getCantidad()) {
+        System.out.println("Existencias insuficientes.");
+        return;
+    }
 
-  System.out.printf("Venta registrada. Total: $%.2f%n", total);
- }
+    double total = p.getPrecio() * unidades;
+
+    if (!Double.isFinite(total) || total <= 0) {
+        System.out.println("Importe de venta inválido.");
+        return;
+    }
+
+    System.out.println("\n========== RESUMEN DE VENTA ==========");
+    System.out.println("Producto: " + p.getNombre());
+    System.out.println("Unidades: " + unidades);
+    System.out.printf("Precio unitario: $%.2f%n", p.getPrecio());
+    System.out.printf("Total: $%.2f%n", total);
+
+    System.out.print("¿Confirmar venta? (S/N): ");
+    String confirmar = sc.nextLine().trim();
+
+    if (!confirmar.equalsIgnoreCase("S")) {
+        System.out.println("Venta cancelada.");
+        return;
+    }
+
+    if (!p.descontar(unidades)) {
+        System.out.println("No fue posible realizar la venta.");
+        return;
+    }
+
+    ventas.add(new Venta(p.getNombre(), unidades, total));
+
+    System.out.println("\nVenta registrada correctamente.");
+    System.out.printf("Total: $%.2f%n", total);
+    System.out.println("Existencias restantes: " + p.getCantidad());
+}
 
  // HISTORIA 5: CONSULTAR HISTORIAL DE VENTAS
  private static void verVentas() {
