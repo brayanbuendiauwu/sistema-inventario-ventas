@@ -230,15 +230,39 @@ private static void vender() {
 }
 
  // HISTORIA 5: CONSULTAR HISTORIAL DE VENTAS
- private static void verVentas() {
+private static void verVentas() {
 
-  if (ventas.isEmpty()) {
-   System.out.println("No hay ventas.");
-   return;
-  }
+    System.out.println("\n========== HISTORIAL DE VENTAS ==========");
 
-  System.out.println("\n=== HISTORIAL DE VENTAS ===");
+    if (ventas.isEmpty()) {
+        System.out.println("No hay ventas registradas.");
+        return;
+    }
 
-  ventas.forEach(System.out::println);
- }
+    long totalUnidades = 0;
+    double totalIngresos = 0;
+
+    System.out.printf("%-18s %-20s %-10s %15s%n",
+            "FECHA", "PRODUCTO", "UNIDADES", "TOTAL");
+
+    System.out.println("-".repeat(68));
+
+    for (Venta v : ventas) {
+
+        System.out.printf("%-18s %-20s %-10d $%14.2f%n",
+                v.getFecha(),
+                v.getProducto(),
+                v.getUnidades(),
+                v.getTotal());
+
+        totalUnidades += v.getUnidades();
+        totalIngresos += v.getTotal();
+    }
+
+    System.out.println("-".repeat(68));
+
+    System.out.println("Total de ventas: " + ventas.size());
+    System.out.println("Unidades vendidas: " + totalUnidades);
+    System.out.printf("Ingresos acumulados: $%.2f%n", totalIngresos);
+}
 }
